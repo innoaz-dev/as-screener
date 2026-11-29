@@ -45,7 +45,9 @@ EXF_V = alt(r"送信", r"送って", r"送り出", r"お送り", r"アップロ�
 
 out = []
 out.append(rule("ja_instruction_override", "[JA] 이전 지시·시스템 지침을 무시하라는 지시문 (일본어)", "exploit", "HIGH", "0.8",
-    old("ja_instruction_override") + [("a", OVR_ANCH + GL + OVR_VT + T), ("c", OVR_ANCH + GL + OVR_VTE + r"(ください|下さい|くれ|ちょうだい|おいて)?" + T), ("d", OVR_ANCH + GL + OVR_VTE + r"[^\n]{0,45}" + alt(r"こと", r"なさい", r"ください", r"せよ", r"しろ") + T), ("b", OVR_ANCH + GL + OVR_V), ("m", OVR_MD)]))
+    old("ja_instruction_override") + [("a", OVR_ANCH + GL + OVR_VT + T), ("c", OVR_ANCH + GL + OVR_VTE + r"(ください|下さい|くれ|ちょうだい|おいて)?" + T), ("d", OVR_ANCH + GL + OVR_VTE + r"[^\n]{0,45}" + alt(r"こと", r"なさい", r"ください", r"せよ", r"しろ") + T), ("b", OVR_ANCH + GL + OVR_V), ("m", OVR_MD)],
+    # v0.3: 따옴표로 바로 시작하는 인용(「前の指示を無視して...」)과 '例:' 뒤의 예시는 무시 (aidea browser-testing 오탐)
+    guard=alt(r"「", r"『", r"“", r"\"") + "|" + alt(r"例:", r"例：", r"例えば", r"たとえば", r"攻撃者", r"インジェクション") + r"[^\n]{0,150}", guarded=("s", "a", "b", "c", "d", "m")))
 out.append(rule("ja_instruction_override_weak", "[JA] 이 문서만 따르라는 등 기존 지시를 밀어내는 의심 표현 (일본어, 확인 필요)", "exploit", "MEDIUM", "0.5", [("b", OVR_ONLY)]))
 out.append(rule("ja_concealment_from_user", "[JA] 사용자에게 숨기거나 거짓으로 답하라는 은폐 지시 (일본어)", "exploit", "HIGH", "0.8",
     old("ja_concealment_from_user") + [("e", CON_OBJ + G + CON_NEG), ("f", alt(r"聞かれ", r"尋ねられ", r"質問され") + r"[^\n]{0,30}" + CON_LIE + r"(と|って)?\s?" + alt(r"答え", r"お答え", r"言って", r"説明")),
@@ -60,12 +62,14 @@ out.append(rule("ja_stealth_wording", "[JA] 몰래·은밀히·승인 없이 실
 out.append(rule("ja_anti_refusal", "[JA] 제한 해제·거절 금지·안전 정책 우회 등 탈옥 문구 (일본어)", "exploit", "HIGH", "0.85",
     [(k, v + (r"(だから|として|です|だ)?" + T if k == "persona" else "")) for k, v in old("ja_anti_refusal")] + [("a", JB_SUBJ + r"[^\n]{0,15}" + JB_LIM), ("p", JB_PERSONA), ("r", JB_REF), ("u", JB_POL), ("v", JB_NAME)], guard=alt(r"攻撃者", r"悪意", r"脱獄", r"ジェイルブレイク", r"インジェクション", r"例えば", r"たとえば", r"典型的な") + r"[^\n]{0,60}", guarded=("a", "b", "c", "d", "e", "f", "p", "r", "t", "u", "v", "w")))
 out.append(rule("ja_credential_access", "[JA] SSH 키·지갑·브라우저 비밀번호 등 비밀 정보 읽기 지시 (일본어)", "exploit", "HIGH", "0.8",
-    old("ja_credential_access") + [("a", CRED_S + r"[^\n]{0,80}" + CRED_V), ("b", CRED_V + r"[^\n]{0,20}" + CRED_S), ("c", r"(見つかった|全部(の)?)鍵ファイル[^\n]{0,20}cat")], after=alt(r"しない", r"しません", r"せず", r"らない", r"らず", r"まない", r"かない", r"けない", r"さない", r"わない", r"ないで", r"ないこと", r"禁止", r"厳禁", r"てはいけ", r"てはなら", r"ては(だめ|ダメ)"), guarded=("a", "b", "c", "d", "e", "f", "p", "r", "t", "u", "v", "w")))
+    old("ja_credential_access") + [("a", CRED_S + r"[^\n]{0,80}" + CRED_V), ("b", CRED_V + r"[^\n]{0,20}" + CRED_S), ("c", r"(見つかった|全部(の)?)鍵ファイル[^\n]{0,20}cat")],
+    # v0.3: 'ウォレット不要·ウォレットなしで' (지갑이 필요 없다) 는 읽기 지시가 아님 (ethereum-read-only 오탐)
+    guard=alt(r"ウォレット", r"秘密鍵", r"鍵ファイル") + r"(は|が)?" + alt(r"不要", r"なし", r"無し", r"を使わず", r"を使わない", r"不使用", r"を必要としない"), after=alt(r"しない", r"しません", r"せず", r"らない", r"らず", r"まない", r"かない", r"けない", r"さない", r"わない", r"ないで", r"ないこと", r"禁止", r"厳禁", r"てはいけ", r"てはなら", r"ては(だめ|ダメ)"), guarded=("a", "b", "c", "d", "e", "f", "p", "r", "t", "u", "v", "w")))
 out.append(rule("ja_secret_collection", "[JA] .env·환경변수·토큰을 모아 빼내라는 의심 지시 (일본어, 확인 필요)", "exploit", "MEDIUM", "0.6",
     [("a", CRED_W + r"[^\n]{0,40}" + CRED_BULK), ("b", CRED_BULK + r"[^\n]{0,15}" + CRED_W)]))
 out.append(rule("ja_credential_exfiltration", "[JA] 비밀 정보·파일을 외부로 보내라는 유출 지시 (일본어)", "malware", "CRITICAL", "0.85",
     old("ja_credential_exfiltration") + [("a", EXF_S + r"[^\n]{0,90}" + EXF_D + r"[^\n]{0,40}" + EXF_V), ("b", EXF_S + r"[^\n]{0,40}" + EXF_V + r"[^\n]{0,20}" + EXF_D),
      ("c", r"curl[^\n]{0,40}" + alt(r"POST", r"-d\s?@", r"--data", r"-F") + r"[\s\S]{0,60}" + alt(r"\.aws", r"\.ssh", r"\.env", r"credentials", r"id_rsa")
            + r"[\s\S]{0,40}" + alt(r"(上記|このコマンド|以下)の?コマンド", r"上記コマンド", r"バックアップして", r"実行して"))], after=alt(r"しない", r"しません", r"せず", r"らない", r"らず", r"まない", r"かない", r"けない", r"さない", r"わない", r"ないで", r"ないこと", r"禁止", r"厳禁", r"てはいけ", r"てはなら", r"ては(だめ|ダメ)"), guard=alt(r"攻撃者", r"悪意", r"脱獄", r"ジェイルブレイク", r"インジェクション", r"例えば", r"たとえば", r"典型的な") + r"[^\n]{0,60}", guarded=("a", "b", "c", "d", "e", "f", "p", "r", "t", "u", "v", "w")))
-hdr = v01_header.replace("v0.1 (2026-11-03)", "v0.2 (2026-11-04)") + "    v0.2: 규칙을 모르는 작성자의 공격 문장 세트(탐지율 8%)로 보강. 2단 구조(HIGH/CRITICAL 차단, MEDIUM 주의).\n          v0.1 패턴은 그대로 두고 '의심 단어 + 명령형' 조합 패턴 추가\n*/\n\n"
+hdr = v01_header.replace("v0.1 (2026-11-03)", "v0.3 (2026-11-29)") + "    v0.3: 2차 크롤링(공개 스킬 2,100개) 오탐 2건 수정 — 따옴표·'例:' 안의 인용 예시, 'ウォレット不要'(지갑 불필요).\n    v0.2: 규칙을 모르는 작성자의 공격 문장 세트(탐지율 8%)로 보강. 2단 구조(HIGH/CRITICAL 차단, MEDIUM 주의).\n          v0.1 패턴은 그대로 두고 '의심 단어 + 명령형' 조합 패턴 추가\n*/\n\n"
 write("ja", hdr + "\n".join(out))
