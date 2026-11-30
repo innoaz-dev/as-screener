@@ -27,16 +27,17 @@ def hexify(rx: str) -> str:
     return "".join(out)
 
 
-def rule(name, desc, cat, sev, conf, strings, guard=None, guarded=(), after=None):
+def rule(name, desc, cat, sev, conf, strings, guard=None, guarded=(), after=None, inner=None):
     """strings: [(id, regex)].
     guard: 설명문·부정문 표지 정규식(private). 일치가 이 표지 범위 안에서 시작하면 무시.
     after: 일치 바로 뒤에 오는 부정 표지(일본어 ~しない 등). 일치 끝 근처에서 시작하면 무시.
+    inner: 일치 '안'에 들어 있는 부정 표지(중국어 '不上传' 등). 일치 범위 안에서 시작하면 무시. (v1.0.4)
     guarded: 위 조건을 적용할 문자열 id들 (나머지는 그대로)."""
     lines = [f"        ${k} = /{hexify(v)}/" for k, v in strings]
     cond = "any of them"
     ids = {k for k, _ in strings}
     guarded = tuple(k for k in guarded if k in ids)
-    if (guard or after) and guarded:
+    if (guard or after or inner) and guarded:
         conds = []
         if guard:
             lines.append(f"        $zg = /{hexify(guard)}/ private")
@@ -44,6 +45,9 @@ def rule(name, desc, cat, sev, conf, strings, guard=None, guarded=(), after=None
         if after:
             lines.append(f"        $za = /{hexify(after)}/ private")
             conds.append("not for any j in (1..#za) : ( @za[j] + 3 >= @[i] + ![i] and @za[j] <= @[i] + ![i] + 9 )")
+        if inner:
+            lines.append(f"        $zn = /{hexify(inner)}/ private")
+            conds.append("not for any j in (1..#zn) : ( @zn[j] >= @[i] and @zn[j] < @[i] + ![i] )")
         free = [k for k, _ in strings if k not in guarded]
         g = ", ".join(f"${k}" for k in guarded)
         f = ", ".join(f"${k}" for k in free)
