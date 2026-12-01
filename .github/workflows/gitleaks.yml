@@ -1,0 +1,30 @@
+# PR과 main 푸시마다 git 전체 이력과 현재 파일에서 키·비밀번호를 찾는다 (gitleaks).
+# Scans the full git history and the checked-out files for secrets on every PR and push to main.
+name: gitleaks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks 8.30.1 (checksum verified)
+        run: |
+          V=8.30.1
+          cd "$RUNNER_TEMP"
+          curl -sSL -o gl.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${V}/gitleaks_${V}_linux_x64.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gl.tgz" | sha256sum -c -
+          tar -xzf gl.tgz gitleaks
+      - name: Scan git history
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .'
+      - name: Scan files
+        run: '"$RUNNER_TEMP/gitleaks" dir --redact --no-banner --verbose .'
