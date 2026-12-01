@@ -4,3 +4,17 @@ approved/
 tests/last_result.md
 tests/timing_log.csv
 .venv/
+
+# 비밀 파일 — 커밋 금지 (gitleaks 보안, .githooks/pre-commit 참고)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+local.properties
+*service-account*.json
+*-sa-key.json
+credentials.json
+client_secret*.json

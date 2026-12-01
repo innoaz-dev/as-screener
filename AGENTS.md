@@ -41,6 +41,12 @@ AI 코딩 도구(Claude Code·Codex·Cursor 등)가 이 저장소에서 작업�
 - 기능·버그는 Issue를 먼저 만들고, PR 본문에 한 일 / 실제로 돌린 테스트와 결과 / 남은 일을 적는다.
 - 탐지 우회 같은 보안 문제는 공개 Issue 대신 SECURITY.md 방법으로 알린다.
 
+## 비밀 정보 (gitleaks)
+- 키·비밀번호·토큰은 코드와 파일에 적지 않는다. 환경 변수로 쓰고 이름만 `.env.example`에 적는다. `.env`·`*.pem`·`*.key` 등은 `.gitignore`로 막혀 있다
+- 커밋 전 검사: 저장소를 받은 뒤 한 번 `git config core.hooksPath .githooks` (gitleaks 필요: Windows `winget install --id Gitleaks.Gitleaks -e`). 스테이징된 변경에 비밀이 있으면 커밋이 막힌다
+- PR·main 푸시마다 `.github/workflows/gitleaks.yml`이 git 전체 이력과 파일을 검사한다
+- `--no-verify`로 훅을 건너뛰지 않는다. 걸리면 값을 지우고, 이미 올라간 키는 이력 재작성·키 교체를 사람에게 먼저 묻는다
+
 ## 주의
 - `test-skills/`의 악성 시험 파일은 지우거나 '고치지' 않는다. 탐지력 확인용이다.
 - 검사 대상 스킬의 코드는 실행하지 않는다. Claude 호출은 도구 없이, 원문은 데이터로만 넘긴다.

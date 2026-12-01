@@ -1,0 +1,25 @@
+#!/bin/sh
+# 커밋 전 비밀 정보 검사 (gitleaks) — 스테이징된 변경에 키·비밀번호가 있으면 커밋을 막는다.
+# Pre-commit secret scan (gitleaks): blocks the commit if staged changes contain a key or password.
+#
+# 켜기 / enable (저장소마다 한 번 / once per clone):
+#   git config core.hooksPath .githooks
+# gitleaks 설치 / install:
+#   Windows: winget install --id Gitleaks.Gitleaks -e     macOS: brew install gitleaks
+#   Linux:   https://github.com/gitleaks/gitleaks/releases
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "[gitleaks] gitleaks 가 설치되어 있지 않아 커밋을 막았습니다. 설치 방법은 .githooks/pre-commit 파일 맨 위에 있습니다."
+  echo "[gitleaks] gitleaks is not installed, so the commit was blocked. See .githooks/pre-commit for install steps."
+  exit 1
+fi
+
+gitleaks git --staged --redact --no-banner --verbose .
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo ""
+  echo "[gitleaks] 키·비밀번호로 보이는 값이 있어 커밋을 막았습니다. 값은 환경 변수로 옮기고 .env.example 에는 이름만 적으세요."
+  echo "[gitleaks] Something that looks like a secret is staged, so the commit was blocked. Move the value to an environment variable."
+  exit 1
+fi
+exit 0
