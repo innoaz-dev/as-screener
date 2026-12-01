@@ -25,7 +25,7 @@ NVIDIA의 [SkillSpector](https://github.com/NVIDIA/skillspector)는 좋은 스�
 
 | 항목 | 용도 | 필수 |
 |---|---|---|
-| Windows 10/11 | 개발·시험 환경 (macOS·Linux는 아직 시험 안 함) | ✓ |
+| Windows 10/11 또는 Linux | Windows에서 개발. 회귀 테스트와 화면은 Linux(Ubuntu)에서도 돌아감. macOS는 아직 시험 안 함 | ✓ |
 | [uv](https://docs.astral.sh/uv/) | 파이썬 3.12 실행 | ✓ |
 | [SkillSpector](https://github.com/NVIDIA/skillspector) | 1차 검사 엔진 (v2.12.0·v2.13.7에서 시험) | ✓ |
 | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) 설치 + 로그인 | LLM 정밀검사·재작성. **본인 계정의 사용량이 듭니다** | 재작성 시 |
@@ -35,9 +35,9 @@ AS 스크리너 자체는 파이썬 표준 라이브러리만 씁니다.
 ## 설치와 실행
 
 ```powershell
-# 1. SkillSpector 설치 (PC가 느려지면 동시 작업 수를 줄이세요)
+# 1. SkillSpector 설치 — 시험한 버전으로 고정 (PC가 느려지면 동시 작업 수를 줄이세요)
 $env:UV_CONCURRENT_DOWNLOADS=2; $env:UV_CONCURRENT_BUILDS=2
-uv tool install --python 3.12 git+https://github.com/NVIDIA/skillspector.git
+uv tool install --python 3.12 "git+https://github.com/NVIDIA/skillspector.git@v2.13.7"
 
 # 2. 이 저장소 받기
 git clone https://github.com/innoaz-dev/as-screener.git
@@ -47,7 +47,15 @@ cd as-screener
 uv run --python 3.12 as_screener.py
 ```
 
-브라우저가 `http://127.0.0.1:8765` 로 열립니다. 이 화면은 내 PC 안에서만 열리고 외부에서는 접속할 수 없습니다.
+Linux에서는 터미널에서 같은 순서로:
+
+```bash
+uv tool install --python 3.12 "git+https://github.com/NVIDIA/skillspector.git@v2.13.7"
+git clone https://github.com/innoaz-dev/as-screener.git && cd as-screener
+uv run --python 3.12 as_screener.py
+```
+
+브라우저가 `http://127.0.0.1:8765` 로 열립니다 (안 열리면 이 주소를 직접 여세요). 이 화면은 내 PC 안에서만 열리고 외부에서는 접속할 수 없습니다.
 
 ## 테스트
 
@@ -87,7 +95,7 @@ uv run --python 3.12 tests\run_regression.py      # 테스트실행.bat 과 같�
 - **정적 규칙은 처음 보는 공격의 4분의 1 정도만 잡습니다.** 돌려 말하는 지시, 은폐 지시, 탈옥 문구를 특히 많이 놓칩니다. 정적 규칙은 빠른 1차 거름망일 뿐이니, 처음 보는 스킬은 LLM 정밀검사를 함께 켜세요. LLM 모드는 한·중·일·스페인어 시험 스킬을 모두 잡았습니다.
 - 평가 문장도 AI(Claude)가 쓴 것이라 실제 공격자의 문장과 다를 수 있습니다.
 - 스페인어·번체 중국어 규칙은 아직 없습니다.
-- Windows에서만 시험했습니다.
+- Windows와 Linux에서 시험했습니다. macOS는 아직 시험하지 않았습니다.
 - 재작성·번역본도 원본의 2차 저작물일 수 있습니다. AS 스크리너는 원본 라이선스를 `LICENSE.original`로 함께 저장하고, 라이선스가 없는 스킬은 '개인 사용만' 경고를 보여줍니다. 재작성본을 배포하기 전에는 원본 라이선스를 확인하세요.
 
 ## 보안 설계

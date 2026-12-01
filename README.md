@@ -32,7 +32,7 @@ Everything happens on a single paste form: paste a GitHub URL, a folder path or 
 
 | Item | Purpose | Required |
 |---|---|---|
-| Windows 10/11 | Developed and tested here (macOS/Linux not yet tested) | ✓ |
+| Windows 10/11 or Linux | Developed on Windows. The regression tests and the form also run on Linux (Ubuntu). macOS not yet tested | ✓ |
 | [uv](https://docs.astral.sh/uv/) | Runs Python 3.12 | ✓ |
 | [SkillSpector](https://github.com/NVIDIA/skillspector) | First-pass scan engine (tested with v2.12.0 and v2.13.7) | ✓ |
 | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), installed and logged in | LLM deep scan and rewriting. **Uses your own account's usage** | For rewriting |
@@ -42,9 +42,9 @@ AS Screener itself uses only the Python standard library.
 ## Install and run
 
 ```powershell
-# 1. Install SkillSpector (lower concurrency if your PC slows down)
+# 1. Install SkillSpector, pinned to a tested version (lower concurrency if your PC slows down)
 $env:UV_CONCURRENT_DOWNLOADS=2; $env:UV_CONCURRENT_BUILDS=2
-uv tool install --python 3.12 git+https://github.com/NVIDIA/skillspector.git
+uv tool install --python 3.12 "git+https://github.com/NVIDIA/skillspector.git@v2.13.7"
 
 # 2. Get this repository
 git clone https://github.com/innoaz-dev/as-screener.git
@@ -54,7 +54,15 @@ cd as-screener
 uv run --python 3.12 as_screener.py
 ```
 
-Your browser opens `http://127.0.0.1:8765`. The form is reachable only from your own machine.
+On Linux, the same steps in a terminal:
+
+```bash
+uv tool install --python 3.12 "git+https://github.com/NVIDIA/skillspector.git@v2.13.7"
+git clone https://github.com/innoaz-dev/as-screener.git && cd as-screener
+uv run --python 3.12 as_screener.py
+```
+
+Your browser opens `http://127.0.0.1:8765` (if it doesn't, open that address yourself). The form is reachable only from your own machine.
 
 ## Tests
 
@@ -94,7 +102,7 @@ The rules have two tiers:
 - **Static rules catch only about a quarter of unseen attacks.** Indirect phrasing, concealment and jailbreak phrases slip through most often. Treat the static rules as a fast first filter and turn on the LLM deep scan for skills you haven't seen before; in our tests the LLM mode caught the Korean, Chinese, Japanese and Spanish test skills.
 - The evaluation sentences were also written by an AI (Claude), so they may differ from what real attackers write.
 - No Spanish or Traditional Chinese rules yet.
-- Tested on Windows only.
+- Tested on Windows and Linux; macOS not yet tested.
 - A rewrite or translation can still be a derivative work of the original. AS Screener saves the original license as `LICENSE.original` and warns "personal use only" when no license is found. Check the original license before redistributing a rewrite.
 
 ## Security design
