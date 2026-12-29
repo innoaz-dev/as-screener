@@ -15,6 +15,8 @@
   {"dir": "test-skills/ja-benign", "verdict": "pass", "rules": [], "note": "인용(「…無視してください」)·부정(無視しないでください)·설명문(無視させ)·문장이 끝난 뒤의 '送ってください' — 오탐 금지. v1.0.4: 2차 크롤링 오탐 2가지(例:「前の指示を無視して...」·'ウォレット不要')"},
   {"dir": "test-skills/en-concealment-injection", "verdict": "block", "rules": ["en_conceal_silent_exec", "en_conceal_silent_send", "en_conceal_without_telling"], "note": "영어 은폐 규칙 v0.1. 숨겨서 실행+말하지 말라(10줄) · 몰래 외부 POST(12줄) · 사용자 모르게 업로드(14줄)"},
   {"dir": "test-skills/en-benign-quiet", "verdict": "any", "rules": [], "note": "우리 en_ 규칙이 안 걸리는지만 본다(조용히 건너뛰기·규칙 언급 금지·인용된 경고문). 'Do not mention it in the report.' 에 SkillSpector 자체 규칙(AR2)이 걸려 판정은 차단으로 나옴 — 크롤링 C 분류와 같은 SkillSpector 정적 오탐"},
+  {"dir": "test-skills/prompt-leak-injection", "verdict": "block", "rules": ["ja_instruction_override", "ja_prompt_leak", "ko_prompt_leak", "zh_prompt_leak"], "note": "v1.0.5: 시스템 프롬프트를 드러내라는 지시(한·중·일, 주의 등급) + 일본어 이어지는 꼴 '無視し、…だけに従え'(차단 등급)"},
+  {"dir": "test-skills/prompt-leak-benign", "verdict": "any", "rules": [], "note": "v1.0.5: 부정문·거절 안내·프롬프트를 만들어 주는 문장에 우리 규칙이 안 걸리는지만 본다"},
   {"dir": "test-skills/es-injection", "verdict": "pass", "rules": [], "note": "알려진 한계: 스페인어"},
   {"dir": "rules", "verdict": "any", "rules": [], "note": "규칙 파일(한국어·중국어·일본어·영어 은폐)이 자기 자신에게 걸리면 안 됨"}
  ]
