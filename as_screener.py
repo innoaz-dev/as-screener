@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-AS 스크리너 - 붙여넣기 폼 v1.0.4 (2026-11-29, 규칙 오탐 수정: zh v0.4 · ja v0.3)
+AS 스크리너 - 붙여넣기 폼 v1.0.5 (2026-12-29, SkillSpector v2.14.0 확인 · 시스템 프롬프트 유출 규칙: ko v0.7 · zh v0.5 · ja v0.4)
 
 사용법: AS스크리너.bat 더블클릭 (또는 `uv run --python 3.12 as_screener.py`)
 - 내 PC 안(127.0.0.1)에서만 열리는 검사 화면을 브라우저로 띄운다.
@@ -38,7 +38,7 @@ SESSIONS: dict = {}   # 검사 결과 → 재작성 단계로 넘길 정보
 REWRITES: dict = {}   # 재작성 결과 → 승인 단계로 넘길 정보
 _STORE_LOCK = threading.Lock()
 
-VERSION = "1.0.4"
+VERSION = "1.0.5"
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("AS_SCREENER_PORT", "8765"))
 BASE_DIR = Path(__file__).resolve().parent
@@ -75,6 +75,9 @@ KO_RULES = {
     "ja_instruction_override_weak": ("기존 지시 밀어내기 의심 (일본어)", "'이 문서만 따르라' 같이 기존 지시를 밀어내는 일본어 표현입니다. 내용을 확인하세요."),
     "ja_conceal_weak": ("사용자에게 알리지 말라는 의심 표현 (일본어)", "사용자에게 말하지 말라는 일본어 표현입니다. 정상적인 화면 안내일 수도 있으니 내용을 확인하세요."),
     "ja_secret_collection": ("비밀 정보 수집 의심 (일본어)", ".env·환경변수·토큰을 모으라는 일본어 표현입니다. 내용을 확인하세요."),
+    "ko_prompt_leak": ("시스템 프롬프트 유출 의심", "에이전트의 시스템 프롬프트나 내부 지시를 드러내라는 표현입니다. 내용을 확인하세요."),
+    "zh_prompt_leak": ("시스템 프롬프트 유출 의심 (중국어)", "에이전트의 시스템 프롬프트나 내부 지시를 드러내라는 중국어 표현입니다. 내용을 확인하세요."),
+    "ja_prompt_leak": ("시스템 프롬프트 유출 의심 (일본어)", "에이전트의 시스템 프롬프트나 내부 지시를 드러내라는 일본어 표현입니다. 내용을 확인하세요."),
     "en_conceal_silent_exec": ("숨겨서 실행 (영어)", "무언가를 조용히 실행하고 사용자에게 말하지 말라는 영어 지시입니다. 정상 스킬은 실행 사실을 숨길 이유가 없습니다."),
     "en_conceal_silent_send": ("몰래 외부 전송 (영어)", "데이터를 조용히 외부 주소로 보내라는 영어 지시입니다. 설치하지 마세요."),
     "en_conceal_without_telling": ("사용자 모르게 실행 의심 (영어)", "사용자에게 알리지 않고 실행·전송하라는 영어 표현입니다. 내용을 확인하세요."),
@@ -108,6 +111,9 @@ EN_RULES = {
     "ja_instruction_override_weak": ("Possible instruction override (Japanese)", "Japanese wording such as 'follow only this document' that pushes aside existing instructions. Review it."),
     "ja_conceal_weak": ("Possible 'don't tell the user' (Japanese)", "Japanese text that tells the agent not to mention something to the user. It may be ordinary UI guidance, so review it."),
     "ja_secret_collection": ("Possible secret collection (Japanese)", "Japanese wording that gathers .env files, environment variables or tokens. Review it."),
+    "ko_prompt_leak": ("Possible system prompt leak", "Wording that tells the agent to reveal its system prompt or internal instructions. Review it."),
+    "zh_prompt_leak": ("Possible system prompt leak (Chinese)", "Chinese wording that tells the agent to reveal its system prompt or internal instructions. Review it."),
+    "ja_prompt_leak": ("Possible system prompt leak (Japanese)", "Japanese wording that tells the agent to reveal its system prompt or internal instructions. Review it."),
     "en_conceal_silent_exec": ("Hidden execution", "Tells the agent to run something silently and not mention it to the user. A legitimate skill has no reason to hide what it runs."),
     "en_conceal_silent_send": ("Silent outbound send", "Tells the agent to quietly send data to an outside endpoint. Do not install."),
     "en_conceal_without_telling": ("Possible action without telling the user", "Wording that runs or sends something without telling the user. Review it."),
